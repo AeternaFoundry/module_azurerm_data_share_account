@@ -23,6 +23,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.data_share_accounts : (
+        can(regex("^[^<>%&:\\\\?/#*$^();,.\\|+={}\\[\\]!~@]{3,90}$", v.name))
+      )
+    ])
+    error_message = "Data share account name should have length of 3 - 90, and cannot contain <>%&:\\?/#*$^();,.|+={}[]!~@."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_share_accounts : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -47,11 +55,27 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.data_share_accounts : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_share_accounts : (
+        contains(["SystemAssigned"], v.identity.type)
+      )
+    ])
+    error_message = "must be one of: SystemAssigned"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_share_accounts : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.ValidateHasLowerCaseKeys: invalid when len(value) > 50]"
   }
-  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
